@@ -96,8 +96,22 @@
         .alert { background: #e74c3c; color: white; padding: 10px 20px; border-radius: 5px; margin-bottom: 5px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); animation: fadeIn 0.3s; }
 
         /* Tooltip */
-        #tooltip { position: absolute; display: none; background: rgba(0,0,0,0.8); color: white; padding: 10px; border-radius: 5px; pointer-events: auto; z-index: 20; font-size: 0.8rem; }
-        #tooltip button { margin-top: 5px; width: 100%; cursor: pointer; padding: 4px; font-size: 0.75rem; }
+        #tooltip { position: absolute; display: none; background: var(--bg-ui); color: #26323d; padding: 12px 14px 14px; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 6px 22px rgba(0,0,0,0.28); backdrop-filter: blur(6px); pointer-events: auto; z-index: 20; font-size: 0.8rem; width: 330px; max-width: calc(100vw - 12px); max-height: calc(100vh - 90px); overflow-y: auto; }
+        #tooltip .tt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+        #tooltip .tt-title { font-weight: 700; font-size: 0.9rem; color: var(--primary); }
+        #tooltip .tt-sub { font-weight: 400; color: #7b8791; margin-left: 6px; }
+        #tooltip .tt-x { cursor: pointer; width: 26px; height: 26px; line-height: 24px; text-align: center; border-radius: 50%; background: #eef1f4; color: #55616c; font-size: 0.85rem; flex: none; }
+        #tooltip .tt-x:hover { background: #dfe5ea; }
+        #tooltip .tt-sec { margin-top: 10px; }
+        #tooltip .tt-lbl { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8a95a0; margin-bottom: 5px; }
+        #tooltip .tt-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+        #tooltip .chip { padding: 6px 10px; font-size: 0.74rem; font-weight: 600; background: #fff; color: #26323d; border: 1px solid var(--border); border-radius: 16px; cursor: pointer; }
+        #tooltip .chip:hover { border-color: var(--accent); }
+        #tooltip .chip.on { background: #eaf2ff; border-color: var(--accent); color: #1c6cb0; box-shadow: 0 0 0 1px var(--accent); }
+        #tooltip .chip.danger { color: #c0392b; }
+        #tooltip .chip.danger:hover { border-color: #c0392b; background: #fdf0ee; }
+        #tooltip .tt-row { display: flex; justify-content: space-between; font-size: 0.75rem; color: #55616c; margin: 8px 0 2px; }
+        #tooltip input[type=range] { padding: 0; border: none; accent-color: var(--accent); }
 
         /* Vignette */
         #vignette {
@@ -136,7 +150,7 @@
             .card { width: 84px; padding: 8px; }
             #empty-hint { font-size: 1rem !important; text-align: center; width: 80%; }
             #alert-box { left: 50%; top: 100px; width: 90%; }
-            #tooltip { max-width: 70vw; }
+            #tooltip { width: calc(100vw - 12px); max-height: 46vh; }
         }
         /* telefon poziomo: niski ekran -> uklad boczny */
         @media (max-height: 520px) and (orientation: landscape) {
@@ -973,6 +987,7 @@
                     if (!zoneOf[index]) buildPath(currentX, currentX + el.width);
                 }
 
+                { const pk = new THREE.Mesh(new THREE.BoxGeometry(el.width, STATE.height, 0.3), new THREE.MeshBasicMaterial({ visible: false })); pk.position.set(el.width / 2, STATE.height / 2, 0); pk.userData.isPrefab = true; pk.userData.noPick = true; group.add(pk); }
                 fenceGroup.add(group);
                 currentX += el.width;
             });
@@ -1026,7 +1041,7 @@
             fenceGroup.traverse(o => { if (o.userData && o.userData.isPrefab) pickables.push(o); });
             renderer.shadowMap.needsUpdate = true;
             needsRender = true;
-            if (tipIdx >= 0) { const te = STATE.elements[tipIdx]; if (!te || te.type !== 'prefabrykat') closeTip(); }
+            if (tipIdx >= 0 && !STATE.elements[tipIdx]) closeTip();
         }
 
         // ---- Typy ogrodzeń (widok z frontu) ----
@@ -1382,26 +1397,49 @@
         let hideTimer = null, tipIdx = -1, tipOver = false;
         const ledMaxH = () => Math.max(0.1, STATE.height);
 
+        const EL_NAME = { przeslo: 'Przęsło', prefabrykat: 'Prefabrykat betonowy', furtka: 'Furtka', brama: 'Brama' };
+        const fmtM = (w) => w.toFixed(1).replace('.', ',') + ' m';
+        const REPL = [['przeslo', 1], ['przeslo', 2], ['przeslo', 2.5], ['przeslo', 3], ['prefabrykat', 1], ['furtka', 1.2], ['brama', 4], ['brama', 5]];
         function renderTooltip(idx) {
             const el = STATE.elements[idx];
+            const hasType = el.type !== 'prefabrykat';
             const len = el.led ? el.led.h : 0;
-            tooltip.innerHTML = `
-                <b>Prefabrykat betonowy</b> <span onclick="closeTip()" style="float:right;cursor:pointer;padding:0 4px">✕</span><br>
-                <button onclick="toggleLED(${idx})">${el.led ? 'Usuń LED' : 'Dodaj LED'}</button>
-                ${el.led ? `<div style="margin-top:6px;font-size:.75rem">Długość paska: <span id="led-len-val">${Math.round(len*100)} cm</span>
-                <input id="led-len" type="range" min="10" max="${Math.round(ledMaxH()*100)}" value="${Math.round(len*100)}" style="width:100%"
-                  oninput="setLedLen(${idx}, this.value)"></div>
-                <div style="margin-top:6px;font-size:.75rem">Położenie od lewej: <span id="led-x-val">${Math.round(el.led.x ?? 67)} cm</span>
-                <input id="led-x" type="range" min="1" max="${Math.round(el.width*100)-1}" value="${Math.round(el.led.x ?? 67)}" style="width:100%"
-                  oninput="setLedX(${idx}, this.value)"></div>` : ''}`;
+            let h = `<div class="tt-head"><div class="tt-title">${idx + 1}. ${EL_NAME[el.type]}<span class="tt-sub">${fmtM(el.width)}${hasType ? ' · typ ' + (el.style || 1) : ''}</span></div><div class="tt-x" onclick="closeTip()">✕</div></div>`;
+            if (hasType) {
+                h += `<div class="tt-sec"><div class="tt-lbl">Typ wypełnienia</div><div class="tt-chips">` +
+                    [1, 2, 3, 4].map(t => `<button class="chip ${(el.style || 1) === t ? 'on' : ''}" onclick="setElType(${idx}, ${t})">Typ ${t}</button>`).join('') + `</div></div>`;
+            }
+            h += `<div class="tt-sec"><div class="tt-lbl">Zamień element na</div><div class="tt-chips">` +
+                REPL.map(([t, w]) => `<button class="chip ${(el.type === t && Math.abs(el.width - w) < 0.01) ? 'on' : ''}" onclick="replaceEl(${idx}, '${t}', ${w})">${EL_NAME[t].replace(' betonowy', '')} ${fmtM(w)}</button>`).join('') + `</div></div>`;
+            if (el.type === 'prefabrykat') {
+                h += `<div class="tt-sec"><div class="tt-lbl">Oświetlenie</div><div class="tt-chips"><button class="chip ${el.led ? 'on' : ''}" onclick="toggleLED(${idx})">${el.led ? 'LED włączony' : 'Dodaj LED'}</button></div>`;
+                if (el.led) h += `<div class="tt-row"><span>Długość paska</span><b id="led-len-val">${Math.round(len * 100)} cm</b></div>
+                    <input id="led-len" type="range" min="10" max="${Math.round(ledMaxH() * 100)}" value="${Math.round(len * 100)}" style="width:100%" oninput="setLedLen(${idx}, this.value)">
+                    <div class="tt-row"><span>Położenie od lewej</span><b id="led-x-val">${Math.round(el.led.x ?? 67)} cm</b></div>
+                    <input id="led-x" type="range" min="1" max="${Math.round(el.width * 100) - 1}" value="${Math.round(el.led.x ?? 67)}" style="width:100%" oninput="setLedX(${idx}, this.value)">`;
+                h += `</div>`;
+            }
+            h += `<div class="tt-sec"><div class="tt-chips"><button class="chip danger" onclick="removeFromTip(${idx})">🗑 Usuń element</button></div></div>`;
+            tooltip.innerHTML = h;
         }
+        window.setElType = (idx, t) => { saveHistory(); STATE.elements[idx].style = t; update3D(); tipIdx = -1; showTooltip(idx); };
+        window.replaceEl = (idx, type, width) => {
+            const old = STATE.elements[idx]; if (old.type === type && Math.abs(old.width - width) < 0.01) return;
+            saveHistory();
+            const el = { type, width, id: Date.now() + Math.random() };
+            if (type === 'brama') el.dir = old.dir || 'right';
+            if (type === 'furtka') el.side = old.side || 'left';
+            if (type === 'prefabrykat') el.led = null;
+            if (type !== 'prefabrykat') el.style = old.style || STATE.fenceType;
+            STATE.elements[idx] = el; update3D(); tipIdx = -1; showTooltip(idx);
+        };
+        window.removeFromTip = (idx) => { closeTip(); removeElement(idx); };
         function placeTooltip(idx) {
-            // sztywny panel u góry ekranu, na środku - nie zasłania prefabrykatu
+            // okno u gory, na srodku (pod przyciskiem Nowy projekt); na telefonie pod rzedami przyciskow
             tooltip.style.position = 'fixed';
-            tooltip.style.top = '12px';
-            if (window.innerWidth > 1100) { tooltip.style.left = '440px'; tooltip.style.transform = 'none'; }   // obok tytułu, poza czerwonym komunikatem
-            else { tooltip.style.left = '50%'; tooltip.style.transform = 'translateX(-50%)'; tooltip.style.top = '70px'; }
-            tooltip.style.minWidth = '240px';
+            const mob = window.matchMedia('(max-width: 768px), (max-height: 520px)').matches;
+            tooltip.style.left = '50%'; tooltip.style.transform = 'translateX(-50%)';
+            tooltip.style.top = mob ? '134px' : '68px';
         }
         function showTooltip(idx) {
             clearTimeout(hideTimer);
@@ -1432,7 +1470,7 @@
                 while (obj.parent && obj.parent !== fenceGroup) obj = obj.parent;
                 const idx = obj.userData.index;
                 const el = STATE.elements[idx];
-                if (el && el.type === 'prefabrykat') { hoveredElIdx = idx; showTooltip(idx); return; }
+                if (el) { hoveredElIdx = idx; showTooltip(idx); return; }
             }
             scheduleHide();
         }
@@ -1445,7 +1483,9 @@
             mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
             mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
             raycaster.setFromCamera(mouse, camera);
-            if (raycaster.intersectObjects(pickables, false).length === 0) closeTip();
+            const hit = raycaster.intersectObjects(pickables, false);
+            if (hit.length === 0) closeTip();
+            else { let o = hit[0].object; while (o.parent && o.parent !== fenceGroup) o = o.parent; if (STATE.elements[o.userData.index]) showTooltip(o.userData.index); }
         });
         window.toggleLED = (idx) => {
             saveHistory();
