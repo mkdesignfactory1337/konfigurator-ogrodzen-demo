@@ -77,11 +77,12 @@
         #btn-new { position: absolute; z-index: 10; top: 20px; left: 50%; transform: translateX(-50%); padding: 10px 26px; font-size: 0.95rem; font-weight: bold; color: #fff; background: rgba(30,34,38,0.88); border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; cursor: pointer; backdrop-filter: blur(4px); box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
         #btn-new:hover { background: rgba(60,66,72,0.95); }
         #quick-controls { position: absolute; z-index: 10; top: 20px; left: 292px; display: flex; gap: 10px; }
-        .qbtn { padding: 12px 22px; font-size: 0.95rem; font-weight: bold; border-radius: 10px; border: 2px solid rgba(255,255,255,0.7); box-shadow: 0 4px 14px rgba(0,0,0,0.35); color: #fff; background: linear-gradient(180deg, #4aa3e8, #2b7fc4); }
-        .qbtn:hover { filter: brightness(1.1); background: linear-gradient(180deg, #4aa3e8, #2b7fc4); }
-        #btn-daynight { color: #3a2a00; background: linear-gradient(180deg, #ffd45e, #f5a623); }
+        .btn-action.qbtn { padding: 12px 22px; font-size: 0.95rem; font-weight: bold; border-radius: 10px; border: 2px solid rgba(255,255,255,0.7); box-shadow: 0 4px 14px rgba(0,0,0,0.35); color: #fff; background: linear-gradient(180deg, #4aa3e8, #2b7fc4); }
+        .btn-action.qbtn:hover, .btn-action.qbtn:focus, .btn-action.qbtn:active { filter: brightness(1.1); color: #fff; background: linear-gradient(180deg, #4aa3e8, #2b7fc4); border-color: rgba(255,255,255,0.7); }
+        .btn-action.qbtn.dims-off, .btn-action.qbtn.dims-off:hover, .btn-action.qbtn.dims-off:focus, .btn-action.qbtn.dims-off:active { color: #fff; background: linear-gradient(180deg, #8a9097, #5d6369); }
+        #btn-daynight, #btn-daynight:hover, #btn-daynight:focus, #btn-daynight:active { color: #3a2a00; background: linear-gradient(180deg, #ffd45e, #f5a623); }
         #btn-daynight:hover { background: linear-gradient(180deg, #ffd45e, #f5a623); }
-        #btn-daynight.is-night { color: #fff; background: linear-gradient(180deg, #3b4a7a, #1f2a52); }
+        #btn-daynight.is-night, #btn-daynight.is-night:hover, #btn-daynight.is-night:focus, #btn-daynight.is-night:active { color: #fff; background: linear-gradient(180deg, #3b4a7a, #1f2a52); }
         #btn-daynight.is-night:hover { background: linear-gradient(180deg, #3b4a7a, #1f2a52); }
         .qbtn.dims-off { background: linear-gradient(180deg, #8a9097, #5d6369); }
         #view-controls { position: absolute; bottom: 180px; left: 20px; display: flex; flex-direction: column; gap: 5px; }
@@ -116,7 +117,7 @@
             /* --- wersja mobilna (pion i poziom) --- */
             #btn-new { top: 6px; left: auto; right: 6px; transform: none; padding: 8px 12px; font-size: 0.78rem; }
             #quick-controls { top: 50px; left: 6px; right: 6px; gap: 6px; }
-            .qbtn { flex: 1; padding: 9px 8px; font-size: 0.78rem; }
+            .btn-action.qbtn { flex: 1; padding: 9px 8px; font-size: 0.78rem; }
             #view-controls { top: 96px; bottom: auto; left: 6px; right: 6px; flex-direction: row; flex-wrap: wrap; gap: 4px; }
             #view-controls .btn-action { padding: 6px 9px; font-size: 0.68rem; }
             #m-tabs { display: flex; position: fixed; z-index: 12; left: 6px; right: 116px; top: 6px; bottom: auto; gap: 6px; }
