@@ -1670,6 +1670,12 @@
         const _fsChange = () => { const on = !!(document.fullscreenElement || document.webkitFullscreenElement); document.getElementById('btn-fs').textContent = on ? '⛶ Zamknij pełny ekran' : '⛶ Pełny ekran'; setTimeout(() => window.dispatchEvent(new Event('resize')), 150); };
         document.addEventListener('fullscreenchange', _fsChange); document.addEventListener('webkitfullscreenchange', _fsChange);
         if (window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone) document.getElementById('btn-fs').style.display = 'none';
+        // Telefon/tablet: pierwszy dotyk wlacza pelny ekran automatycznie (przegladarki nie pozwalaja wlaczyc go bez gestu uzytkownika)
+        if (window.matchMedia('(pointer: coarse)').matches && (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) {
+            const goFs = () => { document.removeEventListener('pointerup', goFs, true); document.removeEventListener('touchend', goFs, true);
+                if (!(document.fullscreenElement || document.webkitFullscreenElement)) { try { (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement, { navigationUI: 'hide' }); } catch (e) {} } };
+            document.addEventListener('pointerup', goFs, true); document.addEventListener('touchend', goFs, true);
+        }
         if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
         window.newProject = () => {
