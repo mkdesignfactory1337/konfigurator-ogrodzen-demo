@@ -72,6 +72,7 @@
         #btn-new:hover { background: rgba(60,66,72,0.95); }
         #view-controls { position: absolute; bottom: 180px; left: 20px; display: flex; flex-direction: column; gap: 5px; }
         .btn-action { padding: 8px 15px; background: var(--bg-ui); border: 1px solid var(--border); border-radius: 5px; cursor: pointer; font-size: 0.8rem; font-weight: bold; }
+        .btn-action.active-view { border-color: var(--accent); background: #eaf2ff; }
         .btn-action:hover { background: #fff; border-color: var(--accent); }
 
         /* Alerts */
@@ -204,9 +205,10 @@
     <button id="btn-new" onclick="newProject()">Nowy projekt</button>
     <div id="m-tabs"><button onclick="mPanel('top-controls')">⚙ Ustawienia</button><button onclick="mPanel('side-panel')">☰ Lista i cena</button></div>
     <div id="view-controls">
-        <button class="btn-action" onclick="setView('front')">Widok z przodu</button>
-        <button class="btn-action" onclick="setView('top')">Widok z góry</button>
-        <button class="btn-action" onclick="setView('3d')">Widok 3D</button>
+        <button class="btn-action" data-view="front" onclick="setView('front')">Widok z przodu</button>
+        <button class="btn-action" data-view="top" onclick="setView('top')">Widok z góry</button>
+        <button class="btn-action" data-view="3d" onclick="setView('3d')">Widok 3D</button>
+        <button class="btn-action" id="btn-daynight" onclick="toggleDayNight()">☾ Zmierzch</button>
         <button class="btn-action dims-toggle" onclick="toggleDims()">Wymiary: włączone</button>
     </div>
 
@@ -1473,6 +1475,7 @@
         }
 
         window.setView = (type) => {
+            STATE.view2d = type;
             const totalW = totalWidth();
             const centerX = totalW / 2;
 
@@ -1484,6 +1487,18 @@
                 camera.position.set(centerX + 10, 5, 10);
             }
             controls.target.set(centerX, STATE.height/2, 0);
+            setNavMode(type === '3d' ? '3d' : '2d');
+            controls.update(); needsRender = true;
+        };
+
+        // Nawigacja: widoki z przodu / z gory = przesuwanie palcem (bez obracania), widok 3D = obracanie, zoom
+        window.setNavMode = (mode) => {
+            const flat = mode === '2d';
+            controls.enableRotate = !flat;
+            controls.screenSpacePanning = true;
+            controls.mouseButtons = { LEFT: flat ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+            controls.touches = { ONE: flat ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+            document.querySelectorAll('#view-controls [data-view]').forEach(b => b.classList.toggle('active-view', b.dataset.view === (flat ? STATE.view2d : '3d')));
         };
 
         // --- EVENT LISTENERS ---
@@ -1538,8 +1553,14 @@
             
             mats.led.emissiveIntensity = dusk ? 2.0 : 1.0;
         }
+        window.toggleDayNight = () => {
+            const sel = document.getElementById('time-mode');
+            sel.value = sel.value === 'day' ? 'night' : 'day';
+            sel.dispatchEvent(new Event('change'));
+        };
         document.getElementById('time-mode').addEventListener('change', (e) => {
             STATE.mode = e.target.value;
+            document.getElementById('btn-daynight').textContent = STATE.mode === 'night' ? '☀ Dzień' : '☾ Zmierzch';
             applyMode();
             update3D();
         });
@@ -1617,6 +1638,7 @@
             const cx = totalWidth() / 2;
             const mob = window.innerWidth <= 768 && window.innerHeight > window.innerWidth; camera.position.set(cx, mob ? 9 : 6.5, mob ? 30 : 17); controls.target.set(cx, 0.9, 0); controls.update(); needsRender = true;
         };
+        STATE.view2d = '3d'; setNavMode('3d');
         if (!window.location.hash) { loadDefault(); defaultView(); }
 
         window.mPanel = (id) => {
