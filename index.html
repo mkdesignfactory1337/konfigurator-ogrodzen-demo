@@ -76,6 +76,14 @@
         /* View buttons */
         #btn-new { position: absolute; z-index: 10; top: 20px; left: 50%; transform: translateX(-50%); padding: 10px 26px; font-size: 0.95rem; font-weight: bold; color: #fff; background: rgba(30,34,38,0.88); border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; cursor: pointer; backdrop-filter: blur(4px); box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
         #btn-new:hover { background: rgba(60,66,72,0.95); }
+        #quick-controls { position: absolute; z-index: 10; top: 20px; left: 292px; display: flex; gap: 10px; }
+        .qbtn { padding: 12px 22px; font-size: 0.95rem; font-weight: bold; border-radius: 10px; border: 2px solid rgba(255,255,255,0.7); box-shadow: 0 4px 14px rgba(0,0,0,0.35); color: #fff; background: linear-gradient(180deg, #4aa3e8, #2b7fc4); }
+        .qbtn:hover { filter: brightness(1.1); background: linear-gradient(180deg, #4aa3e8, #2b7fc4); }
+        #btn-daynight { color: #3a2a00; background: linear-gradient(180deg, #ffd45e, #f5a623); }
+        #btn-daynight:hover { background: linear-gradient(180deg, #ffd45e, #f5a623); }
+        #btn-daynight.is-night { color: #fff; background: linear-gradient(180deg, #3b4a7a, #1f2a52); }
+        #btn-daynight.is-night:hover { background: linear-gradient(180deg, #3b4a7a, #1f2a52); }
+        .qbtn.dims-off { background: linear-gradient(180deg, #8a9097, #5d6369); }
         #view-controls { position: absolute; bottom: 180px; left: 20px; display: flex; flex-direction: column; gap: 5px; }
         .btn-action { padding: 8px 15px; background: var(--bg-ui); border: 1px solid var(--border); border-radius: 5px; cursor: pointer; font-size: 0.8rem; font-weight: bold; }
         .btn-action.active-view { border-color: var(--accent); background: #eaf2ff; }
@@ -107,7 +115,9 @@
         @media (max-width: 768px), (max-height: 520px) {
             /* --- wersja mobilna (pion i poziom) --- */
             #btn-new { top: 6px; left: auto; right: 6px; transform: none; padding: 8px 12px; font-size: 0.78rem; }
-            #view-controls { top: 50px; bottom: auto; left: 6px; right: 6px; flex-direction: row; flex-wrap: wrap; gap: 4px; }
+            #quick-controls { top: 50px; left: 6px; right: 6px; gap: 6px; }
+            .qbtn { flex: 1; padding: 9px 8px; font-size: 0.78rem; }
+            #view-controls { top: 96px; bottom: auto; left: 6px; right: 6px; flex-direction: row; flex-wrap: wrap; gap: 4px; }
             #view-controls .btn-action { padding: 6px 9px; font-size: 0.68rem; }
             #m-tabs { display: flex; position: fixed; z-index: 12; left: 6px; right: 116px; top: 6px; bottom: auto; gap: 6px; }
             #m-tabs button { flex: 1; padding: 9px 6px; font-size: 0.78rem; font-weight: bold; background: var(--bg-ui); border: 1px solid var(--border); border-radius: 6px; }
@@ -126,9 +136,10 @@
         @media (max-height: 520px) and (orientation: landscape) {
             #m-tabs { top: 6px; bottom: auto; left: 6px; right: 116px; }
             #m-tabs button { padding: 7px 4px; font-size: 0.72rem; }
-            #view-controls { top: 44px; bottom: auto; left: 6px; right: auto; flex-direction: column; flex-wrap: nowrap; }
+            #quick-controls { top: 44px; left: 6px; right: auto; flex-direction: column; gap: 4px; width: 120px; }
+            #view-controls { top: 138px; bottom: auto; left: 6px; right: auto; flex-direction: column; flex-wrap: nowrap; }
             #top-controls, #side-panel { top: 44px; bottom: 6px; left: 100px; right: 6px; z-index: 20; }
-            #bottom-bar { left: 100px; width: calc(100% - 106px); transform: none; bottom: 4px; max-height: 40vh; border-radius: 10px; }
+            #bottom-bar { left: 132px; width: calc(100% - 138px); transform: none; bottom: 4px; max-height: 40vh; border-radius: 10px; }
             #alert-box { top: 44px; }
         }
     </style>
@@ -170,17 +181,7 @@
                 <div class="color-btn" data-prefab="graphite" style="background: #3a3d40;" title="Grafit"></div>
             </div>
         </div>
-        <div class="ctrl-group">
-            <label>Tryb</label>
-            <select id="time-mode">
-                <option value="day">Dzień</option>
-                <option value="night">Zmierzch</option>
-            </select>
-        </div>
-        <div class="ctrl-group">
-            <label>Wymiary</label>
-            <button class="btn-action dims-toggle" id="dims-btn" style="width:100%" onclick="toggleDims()">Wymiary: włączone</button>
-        </div>
+        <select id="time-mode" style="display:none"><option value="day">Dzień</option><option value="night">Zmierzch</option></select>
         <div style="display: flex; gap: 5px;">
             <button class="btn-action" style="flex:1" onclick="undo()">Cofnij</button>
             <button class="btn-action" style="flex:1" onclick="clearFence()">Wyczyść</button>
@@ -205,13 +206,15 @@
 
     <button id="btn-new" onclick="newProject()">Nowy projekt</button>
     <div id="m-tabs"><button onclick="mPanel('top-controls')">⚙ Ustawienia</button><button onclick="mPanel('side-panel')">☰ Lista i cena</button></div>
+    <div id="quick-controls">
+        <button class="btn-action qbtn" id="btn-daynight" onclick="toggleDayNight()">☾ Zmierzch</button>
+        <button class="btn-action qbtn dims-toggle" onclick="toggleDims()">Wymiary: włączone</button>
+    </div>
     <div id="view-controls">
         <button class="btn-action" data-view="front" onclick="setView('front')">Widok z przodu</button>
         <button class="btn-action" data-view="top" onclick="setView('top')">Widok z góry</button>
         <button class="btn-action" data-view="3d" onclick="setView('3d')">Widok 3D</button>
         <button class="btn-action" id="btn-fs" onclick="toggleFullscreen()">⛶ Pełny ekran</button>
-        <button class="btn-action" id="btn-daynight" onclick="toggleDayNight()">☾ Zmierzch</button>
-        <button class="btn-action dims-toggle" onclick="toggleDims()">Wymiary: włączone</button>
     </div>
 
     <button id="bar-toggle" onclick="toggleBar()" aria-label="Schowaj/pokaż menu">▼</button>
@@ -716,7 +719,7 @@
         window.toggleDims = () => {
             STATE.dims = !STATE.dims;
             if (dimGroup) dimGroup.visible = STATE.dims;
-            document.querySelectorAll('.dims-toggle').forEach(b => { b.innerText = STATE.dims ? 'Wymiary: włączone' : 'Wymiary: wyłączone'; });
+            document.querySelectorAll('.dims-toggle').forEach(b => { b.innerText = STATE.dims ? 'Wymiary: włączone' : 'Wymiary: wyłączone'; b.classList.toggle('dims-off', !STATE.dims); });
             needsRender = true;
         };
 
@@ -1557,6 +1560,7 @@
         document.getElementById('time-mode').addEventListener('change', (e) => {
             STATE.mode = e.target.value;
             document.getElementById('btn-daynight').textContent = STATE.mode === 'night' ? '☀ Dzień' : '☾ Zmierzch';
+            document.getElementById('btn-daynight').classList.toggle('is-night', STATE.mode === 'night');
             applyMode();
             update3D();
         });
