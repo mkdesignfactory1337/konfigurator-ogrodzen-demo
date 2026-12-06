@@ -94,6 +94,8 @@
         .btn-action.qbtn { padding: 12px 22px; font-size: 0.95rem; font-weight: bold; border-radius: 10px; border: 2px solid rgba(255,255,255,0.7); box-shadow: 0 4px 14px rgba(0,0,0,0.35); color: #fff; background: linear-gradient(180deg, #4aa3e8, #2b7fc4); }
         .btn-action.qbtn:hover, .btn-action.qbtn:focus, .btn-action.qbtn:active { filter: brightness(1.1); color: #fff; background: linear-gradient(180deg, #4aa3e8, #2b7fc4); border-color: rgba(255,255,255,0.7); }
         .btn-action.qbtn.dims-off, .btn-action.qbtn.dims-off:hover, .btn-action.qbtn.dims-off:focus, .btn-action.qbtn.dims-off:active { color: #fff; background: linear-gradient(180deg, #8a9097, #5d6369); }
+        #btn-undo, #btn-undo:hover, #btn-undo:focus, #btn-undo:active { color: #fff; background: linear-gradient(180deg, #5b6b78, #3a4650); }
+        #btn-undo:disabled { opacity: 0.45; cursor: default; }
         #btn-daynight, #btn-daynight:hover, #btn-daynight:focus, #btn-daynight:active { color: #3a2a00; background: linear-gradient(180deg, #ffd45e, #f5a623); }
         #btn-daynight:hover { background: linear-gradient(180deg, #ffd45e, #f5a623); }
         #btn-daynight.is-night, #btn-daynight.is-night:hover, #btn-daynight.is-night:focus, #btn-daynight.is-night:active { color: #fff; background: linear-gradient(180deg, #3b4a7a, #1f2a52); }
@@ -150,7 +152,7 @@
             #btn-new { top: 6px; left: auto; right: 6px; transform: none; padding: 8px 12px; font-size: 0.78rem; }
             #quick-controls { top: 50px; left: 6px; right: 6px; gap: 6px; }
             .btn-action.qbtn { flex: 1; padding: 9px 8px; font-size: 0.78rem; }
-            #view-controls { top: 96px; bottom: auto; left: 6px; right: 6px; flex-direction: row; flex-wrap: wrap; gap: 4px; }
+            #view-controls { top: 108px; bottom: auto; left: 6px; right: 6px; flex-direction: row; flex-wrap: wrap; gap: 4px; }
             #view-controls .btn-action { padding: 6px 9px; font-size: 0.68rem; }
             #m-tabs { display: flex; position: fixed; z-index: 12; left: 6px; right: 116px; top: 6px; bottom: auto; gap: 6px; }
             #m-tabs button { flex: 1; padding: 9px 6px; font-size: 0.78rem; font-weight: bold; background: var(--bg-ui); border: 1px solid var(--border); border-radius: 6px; }
@@ -186,7 +188,7 @@
             #m-tabs { top: 6px; bottom: auto; left: 6px; right: 116px; }
             #m-tabs button { padding: 7px 4px; font-size: 0.72rem; }
             #quick-controls { top: 44px; left: 6px; right: auto; flex-direction: column; gap: 4px; width: 120px; }
-            #view-controls { top: 138px; bottom: auto; left: 6px; right: auto; flex-direction: column; flex-wrap: nowrap; }
+            #view-controls { top: 184px; bottom: auto; left: 6px; right: auto; flex-direction: column; flex-wrap: nowrap; }
             #top-controls, #side-panel { top: 44px; bottom: 6px; left: 100px; right: 6px; z-index: 20; }
             #bottom-bar { left: 132px; width: calc(100% - 138px); transform: none; bottom: 4px; max-height: 40vh; border-radius: 10px; }
             #alert-box { top: 44px; }
@@ -257,6 +259,7 @@
     <button id="btn-new" onclick="newProject()">Nowy projekt</button>
     <div id="m-tabs"><button onclick="mPanel('top-controls')">🎨 Kolory</button><button onclick="mPanel('side-panel')">☰ Lista i cena</button></div>
     <div id="quick-controls">
+        <button class="btn-action qbtn" id="btn-undo" onclick="undo()" title="Cofnij ostatni element">↶ Cofnij</button>
         <button class="btn-action qbtn" id="btn-daynight" onclick="toggleDayNight()">☾ Zmierzch</button>
         <button class="btn-action qbtn dims-toggle" onclick="toggleDims()">Wymiary: włączone</button>
     </div>
@@ -1290,10 +1293,12 @@
             update3D();
         };
 
+        window.refreshUndo = () => { const b = document.getElementById('btn-undo'); if (b) b.disabled = STATE.history.length === 0; };
         window.undo = () => {
             if(STATE.history.length === 0) return;
             STATE.elements = JSON.parse(STATE.history.pop());
-            update3D();
+            closeTip(); STATE.sel = -1;
+            update3D(); refreshUndo();
         };
 
         window.clearFence = () => {
@@ -1305,7 +1310,8 @@
 
         function saveHistory() {
             STATE.history.push(JSON.stringify(STATE.elements));
-            if(STATE.history.length > 20) STATE.history.shift();
+            if(STATE.history.length > 100) STATE.history.shift();
+            refreshUndo();
         }
 
         window.promptCustom = (type) => {
@@ -1764,6 +1770,7 @@
         }
         if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
+        refreshUndo();
         window.newProject = () => {
             if (!confirm('Rozpocząć nowy projekt? Obecne ogrodzenie zostanie usunięte.')) return;
             saveHistory();
