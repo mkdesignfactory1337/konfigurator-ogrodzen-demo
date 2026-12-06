@@ -28,7 +28,7 @@
         header p { margin: 0; font-size: 0.8rem; opacity: 0.7; }
 
         /* Top Left Controls */
-        #top-controls { top: 90px; left: 20px; padding: 15px; width: 220px; }
+        #top-controls { top: 20px; left: 20px; padding: 15px; width: 220px; }
         .ctrl-group { margin-bottom: 15px; }
         .ctrl-group label { display: block; font-size: 0.8rem; font-weight: bold; margin-bottom: 5px; }
         select, input[type="range"] { width: 100%; padding: 5px; border: 1px solid var(--border); border-radius: 4px; }
@@ -68,7 +68,7 @@
         .card .dim { font-size: 0.65rem; color: #888; margin-top: 2px; }
 
         /* View buttons */
-        #btn-new { position: absolute; z-index: 10; top: 90px; left: 50%; transform: translateX(-50%); padding: 10px 26px; font-size: 0.95rem; font-weight: bold; color: #fff; background: rgba(30,34,38,0.88); border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; cursor: pointer; backdrop-filter: blur(4px); box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        #btn-new { position: absolute; z-index: 10; top: 20px; left: 50%; transform: translateX(-50%); padding: 10px 26px; font-size: 0.95rem; font-weight: bold; color: #fff; background: rgba(30,34,38,0.88); border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; cursor: pointer; backdrop-filter: blur(4px); box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
         #btn-new:hover { background: rgba(60,66,72,0.95); }
         #view-controls { position: absolute; bottom: 180px; left: 20px; display: flex; flex-direction: column; gap: 5px; }
         .btn-action { padding: 8px 15px; background: var(--bg-ui); border: 1px solid var(--border); border-radius: 5px; cursor: pointer; font-size: 0.8rem; font-weight: bold; }
@@ -94,18 +94,17 @@
         @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 
         /* Responsive */
+        #bar-toggle { position: fixed; z-index: 11; width: 72px; height: 26px; padding: 0; font-size: 0.9rem; line-height: 1; color: #333; background: var(--bg-ui); border: 1px solid var(--border); border-bottom: none; border-radius: 10px 10px 0 0; cursor: pointer; box-shadow: 0 -2px 8px rgba(0,0,0,0.15); }
+        body.bar-hidden #bottom-bar { display: none; }
         #m-tabs { display: none; }
         @media (max-width: 768px), (max-height: 520px) {
             /* --- wersja mobilna (pion i poziom) --- */
-            header { top: 6px; left: 6px; width: auto; max-width: 52vw; padding: 6px 10px; }
-            header h1 { font-size: 0.72rem; letter-spacing: 0; }
-            header p { display: none; }
             #btn-new { top: 6px; left: auto; right: 6px; transform: none; padding: 8px 12px; font-size: 0.78rem; }
-            #view-controls { top: 52px; bottom: auto; left: 6px; right: 6px; flex-direction: row; flex-wrap: wrap; gap: 4px; }
+            #view-controls { top: 50px; bottom: auto; left: 6px; right: 6px; flex-direction: row; flex-wrap: wrap; gap: 4px; }
             #view-controls .btn-action { padding: 6px 9px; font-size: 0.68rem; }
-            #m-tabs { display: flex; position: fixed; z-index: 12; left: 6px; right: 6px; bottom: calc(34vh + 6px); gap: 6px; }
+            #m-tabs { display: flex; position: fixed; z-index: 12; left: 6px; right: 116px; top: 6px; bottom: auto; gap: 6px; }
             #m-tabs button { flex: 1; padding: 9px 6px; font-size: 0.78rem; font-weight: bold; background: var(--bg-ui); border: 1px solid var(--border); border-radius: 6px; }
-            #top-controls, #side-panel { display: none; position: fixed; left: 6px; right: 6px; top: 96px; bottom: calc(34vh + 54px); width: auto; max-height: none; overflow-y: auto; z-index: 15; padding: 12px; }
+            #top-controls, #side-panel { display: none; position: fixed; left: 6px; right: 6px; top: 50px; bottom: calc(34vh + 40px); width: auto; max-height: none; overflow-y: auto; z-index: 15; padding: 12px; }
             #top-controls.m-open, #side-panel.m-open { display: flex; flex-direction: column; }
             #top-controls.m-open { display: block; }
             #bottom-bar { width: 100%; max-width: none; border-radius: 10px 10px 0 0; bottom: 0; max-height: 34vh; overflow-y: auto; }
@@ -113,13 +112,12 @@
             .tab { padding: 10px 12px; font-size: 0.7rem; }
             .card { width: 84px; padding: 8px; }
             #empty-hint { font-size: 1rem !important; text-align: center; width: 80%; }
-            #alert-box { left: 50%; top: 96px; width: 90%; }
+            #alert-box { left: 50%; top: 100px; width: 90%; }
             #tooltip { max-width: 70vw; }
         }
         /* telefon poziomo: niski ekran -> uklad boczny */
         @media (max-height: 520px) and (orientation: landscape) {
-            header { max-width: 30vw; }
-            #m-tabs { top: 6px; bottom: auto; left: 34vw; right: 140px; }
+            #m-tabs { top: 6px; bottom: auto; left: 6px; right: 116px; }
             #m-tabs button { padding: 7px 4px; font-size: 0.72rem; }
             #view-controls { top: 44px; bottom: auto; left: 6px; right: auto; flex-direction: column; flex-wrap: nowrap; }
             #top-controls, #side-panel { top: 44px; bottom: 6px; left: 100px; right: 6px; z-index: 20; }
@@ -144,10 +142,6 @@
         Kliknij element na dole, aby zacząć
     </div>
 
-    <header class="panel">
-        <h1>Konfigurator ogrodzeń - DEMO</h1>
-        <p>propozycja MK Design Factory</p>
-    </header>
 
     <div id="top-controls" class="panel">
         <div class="ctrl-group">
@@ -212,6 +206,7 @@
         <button class="btn-action dims-toggle" onclick="toggleDims()">Wymiary: włączone</button>
     </div>
 
+    <button id="bar-toggle" onclick="toggleBar()" aria-label="Schowaj/pokaż menu">▼</button>
     <div id="bottom-bar" class="panel">
         <div class="tabs">
             <div class="tab active" data-target="shelf-przesla">PRZĘSŁA</div>
@@ -1355,12 +1350,6 @@
                         alert.className = 'alert';
                         alert.innerText = `Brama (el. #${i+1}) wymaga min. ${el.width}m przęsła/prefabrykatu do odjazdu - zmień kierunek na ${oppDir}`;
                         alerts.appendChild(alert);
-                    } else {
-                        const alert = document.createElement('div');
-                        alert.className = 'alert';
-                        alert.style.background = '#27ae60';
-                        alert.innerText = `✓ Brama (el. #${i+1}): tor odjazdu prawidłowy (${el.dir.toUpperCase()})`;
-                        alerts.appendChild(alert);
                     }
                 }
             });
@@ -1645,6 +1634,19 @@
             ['top-controls', 'side-panel'].forEach(k => { const e = document.getElementById(k); e.classList.toggle('m-open', k === id && !e.classList.contains('m-open')); });
         };
         if (window.matchMedia('(max-width: 768px), (max-height: 520px)').matches) { renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25)); }
+
+        window.placeBarToggle = () => {
+            const bar = document.getElementById('bottom-bar'), t = document.getElementById('bar-toggle');
+            const hidden = document.body.classList.contains('bar-hidden');
+            t.textContent = hidden ? '▲' : '▼';
+            if (hidden) { t.style.bottom = '0px'; t.style.left = '50%'; t.style.transform = 'translateX(-50%)'; return; }
+            const r = bar.getBoundingClientRect();
+            t.style.bottom = (window.innerHeight - r.top) + 'px'; t.style.left = (r.left + r.width / 2) + 'px'; t.style.transform = 'translateX(-50%)';
+        };
+        window.toggleBar = () => { document.body.classList.toggle('bar-hidden'); placeBarToggle(); };
+        new ResizeObserver(() => placeBarToggle()).observe(document.getElementById('bottom-bar'));
+        window.addEventListener('resize', () => setTimeout(placeBarToggle, 50));
+        placeBarToggle();
 
         window.newProject = () => {
             if (!confirm('Rozpocząć nowy projekt? Obecne ogrodzenie zostanie usunięte.')) return;
