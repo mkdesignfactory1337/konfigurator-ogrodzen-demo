@@ -110,6 +110,11 @@
         @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 
         /* Responsive */
+        #side-toggle { display: none; position: fixed; z-index: 11; top: 20px; width: 30px; height: 70px; padding: 0; font-size: 0.9rem; color: #333; background: var(--bg-ui); border: 1px solid var(--border); border-right: none; border-radius: 10px 0 0 10px; cursor: pointer; box-shadow: -2px 0 8px rgba(0,0,0,0.15); }
+        @media (min-width: 769px) and (min-height: 521px) {
+            #side-toggle { display: block; }
+            body.side-hidden #side-panel { display: none; }
+        }
         #bar-toggle { position: fixed; z-index: 11; width: 72px; height: 26px; padding: 0; font-size: 0.9rem; line-height: 1; color: #333; background: var(--bg-ui); border: 1px solid var(--border); border-bottom: none; border-radius: 10px 10px 0 0; cursor: pointer; box-shadow: 0 -2px 8px rgba(0,0,0,0.15); }
         body.bar-hidden #bottom-bar { display: none; }
         #m-tabs { display: none; }
@@ -189,6 +194,7 @@
         </div>
     </div>
 
+    <button id="side-toggle" onclick="toggleSide()" aria-label="Schowaj/pokaż listę elementów">▶</button>
     <div id="side-panel" class="panel">
         <div id="element-list">
             <!-- Items here -->
@@ -1655,10 +1661,20 @@
             const r = bar.getBoundingClientRect();
             t.style.bottom = (window.innerHeight - r.top) + 'px'; t.style.left = (r.left + r.width / 2) + 'px'; t.style.transform = 'translateX(-50%)';
         };
+        window.placeSideToggle = () => {
+            const t = document.getElementById('side-toggle'), p = document.getElementById('side-panel');
+            const hidden = document.body.classList.contains('side-hidden');
+            t.textContent = hidden ? '◀' : '▶'; t.title = hidden ? 'Pokaż listę elementów' : 'Schowaj listę elementów';
+            if (hidden) { t.style.left = (window.innerWidth - 30) + 'px'; return; }
+            const r = p.getBoundingClientRect(); t.style.left = Math.max(0, r.left - 30) + 'px';
+        };
+        window.toggleSide = () => { document.body.classList.toggle('side-hidden'); placeSideToggle(); };
+        new ResizeObserver(() => placeSideToggle()).observe(document.getElementById('side-panel'));
+        window.addEventListener('resize', () => setTimeout(placeSideToggle, 50));
         window.toggleBar = () => { document.body.classList.toggle('bar-hidden'); placeBarToggle(); };
         new ResizeObserver(() => placeBarToggle()).observe(document.getElementById('bottom-bar'));
         window.addEventListener('resize', () => setTimeout(placeBarToggle, 50));
-        placeBarToggle();
+        placeBarToggle(); placeSideToggle();
 
         // Pelny ekran (Android/komputer: Fullscreen API; iPhone: tylko po "Dodaj do ekranu poczatkowego")
         window.toggleFullscreen = () => {
