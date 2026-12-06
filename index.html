@@ -68,6 +68,19 @@
         .type-btn.active { border-color: var(--accent); background: #eaf2ff; box-shadow: 0 0 0 1px var(--accent); }
         .shelf { display: none; padding: 15px; background: #fff; overflow-x: auto; white-space: nowrap; gap: 15px; }
         .shelf.active { display: flex; }
+        #shelf-led { align-items: stretch; gap: 14px; }
+        #shelf-led .led-head { display: flex; flex-direction: column; gap: 6px; min-width: 190px; flex: none; }
+        #shelf-led .led-title { font-size: 0.8rem; font-weight: bold; color: var(--primary); }
+        #shelf-led .led-sub { font-size: 0.68rem; color: #7b8791; }
+        #shelf-led .ledb { padding: 8px 10px; font-size: 0.78rem; font-weight: bold; background: #fafafa; color: #26323d; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; text-align: left; }
+        #shelf-led .ledb:hover { border-color: var(--accent); }
+        #shelf-led .ledb.on { background: #eaf2ff; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+        #shelf-led .led-block { flex: none; min-width: 230px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: #fff; white-space: normal; }
+        #shelf-led .led-lbl { font-size: 0.72rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.05em; color: #2c3e50; }
+        #shelf-led .led-row { display: flex; justify-content: space-between; font-size: 0.75rem; color: #55616c; margin: 6px 0 1px; }
+        #shelf-led input[type=range] { padding: 0; border: none; accent-color: var(--accent); width: 100%; }
+        #shelf-led .led-x { margin-left: auto; align-self: flex-start; cursor: pointer; padding: 4px 8px; font-size: 0.9rem; color: #55616c; border-radius: 4px; flex: none; }
+        #shelf-led .led-x:hover { background: #eee; }
         .card { display: inline-flex; flex-direction: column; align-items: center; width: 100px; padding: 10px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; transition: 0.2s; flex-shrink: 0; }
         .card:hover { border-color: var(--accent); transform: translateY(-3px); }
         .card svg { width: 50px; height: 50px; margin-bottom: 5px; }
@@ -246,9 +259,12 @@
             <div class="tab" data-target="shelf-furtki">FURTKI</div>
             <div class="tab" data-target="shelf-bramy">BRAMY</div>
             <div class="tab" data-target="shelf-dodatki">DODATKI</div>
+            <div class="tab" id="tab-led" data-target="shelf-led" style="display:none">LED-Y</div>
         </div>
         
         <div id="type-row"><span class="lbl">TYP:</span><div class="type-btn active" data-type="1" onclick="setFenceType(1)" title="Typ 1"><svg viewBox="0 0 60 30"><rect x="6.0" y="3" width="2.6" height="24" fill="#333"/><rect x="11.3" y="3" width="2.6" height="24" fill="#333"/><rect x="16.6" y="3" width="2.6" height="24" fill="#333"/><rect x="21.9" y="3" width="2.6" height="24" fill="#333"/><rect x="27.2" y="3" width="2.6" height="24" fill="#333"/><rect x="32.5" y="3" width="2.6" height="24" fill="#333"/><rect x="37.8" y="3" width="2.6" height="24" fill="#333"/><rect x="43.1" y="3" width="2.6" height="24" fill="#333"/><rect x="48.4" y="3" width="2.6" height="24" fill="#333"/><rect x="53.7" y="3" width="2.6" height="24" fill="#333"/></svg><span>Typ 1</span></div><div class="type-btn" data-type="2" onclick="setFenceType(2)" title="Typ 2"><svg viewBox="0 0 60 30"><rect x="4.0" y="3" width="5" height="24" fill="#333"/><rect x="10.0" y="3" width="1.5" height="24" fill="#333"/><rect x="12.5" y="3" width="3" height="24" fill="#333"/><rect x="16.5" y="3" width="1.5" height="24" fill="#333"/><rect x="19.0" y="3" width="5" height="24" fill="#333"/><rect x="25.0" y="3" width="3" height="24" fill="#333"/><rect x="29.0" y="3" width="1.5" height="24" fill="#333"/><rect x="31.5" y="3" width="1.5" height="24" fill="#333"/><rect x="34.0" y="3" width="3" height="24" fill="#333"/><rect x="38.0" y="3" width="5" height="24" fill="#333"/><rect x="44.0" y="3" width="1.5" height="24" fill="#333"/><rect x="46.5" y="3" width="3" height="24" fill="#333"/><rect x="50.5" y="3" width="1.5" height="24" fill="#333"/></svg><span>Typ 2</span></div><div class="type-btn" data-type="3" onclick="setFenceType(3)" title="Typ 3"><svg viewBox="0 0 60 30"><path d="M4.0 27 l3 -24 l2.4 0 l-3 24 z" fill="#333"/><path d="M9.4 27 l3 -24 l2.4 0 l-3 24 z" fill="#333"/><path d="M14.8 27 l3 -24 l2.4 0 l-3 24 z" fill="#333"/><path d="M20.2 27 l3 -24 l2.4 0 l-3 24 z" fill="#333"/><path d="M25.6 27 l3 -24 l2.4 0 l-3 24 z" fill="#333"/><path d="M31.0 27 l3 -24 l2.4 0 l-3 24 z" fill="#333"/><path d="M36.4 27 l3 -24 l2.4 0 l-3 24 z" fill="#333"/><path d="M41.8 27 l3 -24 l2.4 0 l-3 24 z" fill="#333"/><path d="M47.2 27 l3 -24 l2.4 0 l-3 24 z" fill="#333"/><path d="M52.6 27 l3 -24 l2.4 0 l-3 24 z" fill="#333"/></svg><span>Typ 3</span></div><div class="type-btn" data-type="4" onclick="setFenceType(4)" title="Typ 4"><svg viewBox="0 0 60 30"><rect x="6.0" y="3" width="2.6" height="24" fill="#333"/><rect x="11.3" y="3" width="2.6" height="24" fill="#333"/><rect x="16.6" y="3" width="2.6" height="24" fill="#333"/><rect x="21.9" y="3" width="2.6" height="24" fill="#333"/><rect x="27.2" y="3" width="2.6" height="24" fill="#333"/><rect x="32.5" y="3" width="2.6" height="24" fill="#333"/><rect x="37.8" y="3" width="2.6" height="24" fill="#333"/><rect x="43.1" y="3" width="2.6" height="24" fill="#333"/><rect x="48.4" y="3" width="2.6" height="24" fill="#333"/><rect x="53.7" y="3" width="2.6" height="24" fill="#333"/><rect x="8.7" y="17" width="1.2" height="10" fill="#333"/><rect x="13.9" y="17" width="1.2" height="10" fill="#333"/><rect x="19.2" y="17" width="1.2" height="10" fill="#333"/><rect x="24.5" y="17" width="1.2" height="10" fill="#333"/><rect x="29.9" y="17" width="1.2" height="10" fill="#333"/><rect x="35.1" y="17" width="1.2" height="10" fill="#333"/><rect x="40.4" y="17" width="1.2" height="10" fill="#333"/><rect x="45.8" y="17" width="1.2" height="10" fill="#333"/><rect x="51.0" y="17" width="1.2" height="10" fill="#333"/></svg><span>Typ 4</span></div></div>
+        <div id="shelf-led" class="shelf"></div>
+
         <div id="shelf-przesla" class="shelf active">
             <div class="card" onclick="addElement('przeslo', 1.0)">
                 <svg viewBox="0 0 50 50"><rect x="5" y="10" width="40" height="30" fill="none" stroke="#333" stroke-width="2"/><path d="M10 10v30 M20 10v30 M30 10v30 M40 10v30" stroke="#333"/></svg>
@@ -1405,31 +1421,32 @@
         const LEDKEY = { 1: 'led', 2: 'led2' };       // maksymalnie dwa paski LED na prefabrykacie
         function renderTooltip(idx) {
             const el = STATE.elements[idx];
-            let h = `<div class="tt-bar"><div class="tt-tab">LED-y · konfiguracja</div><div class="tt-x" onclick="closeTip()">✕</div></div><div class="tt-body">
-                <div class="tt-sub">Prefabrykat nr ${idx + 1} · ${fmtM(el.width)} · maks. 2 paski LED</div>
-                <div class="tt-btns">` +
-                [1, 2].map(n => `<button class="tt-btn ${el[LEDKEY[n]] ? 'on' : ''}" onclick="toggleLED(${idx}, ${n})">${el[LEDKEY[n]] ? 'Usuń LED ' + n : '+ Dodaj LED ' + n}</button>`).join('') + `</div>`;
+            let h = `<div class="led-head"><div class="led-title">LED-y · konfiguracja</div><div class="led-sub">Prefabrykat nr ${idx + 1} · ${fmtM(el.width)} · maks. 2 paski</div>` +
+                [1, 2].map(n => `<button class="ledb ${el[LEDKEY[n]] ? 'on' : ''}" onclick="toggleLED(${idx}, ${n})">${el[LEDKEY[n]] ? 'Usuń LED ' + n : '+ Dodaj LED ' + n}</button>`).join('') + `</div>`;
             [1, 2].forEach(n => {
                 const l = el[LEDKEY[n]]; if (!l) return;
-                h += `<div class="tt-led"><div class="tt-lbl">LED nr ${n}</div>
-                    <div class="tt-row"><span>Długość paska</span><b id="led-len-val-${n}">${Math.round(l.h * 100)} cm</b></div>
+                h += `<div class="led-block"><div class="led-lbl">LED nr ${n}</div>
+                    <div class="led-row"><span>Długość paska</span><b id="led-len-val-${n}">${Math.round(l.h * 100)} cm</b></div>
                     <input type="range" min="10" max="${Math.round(ledMaxH() * 100)}" value="${Math.round(l.h * 100)}" oninput="setLedLen(${idx}, ${n}, this.value)">
-                    <div class="tt-row"><span>Położenie od lewej</span><b id="led-x-val-${n}">${Math.round(l.x ?? 67)} cm</b></div>
+                    <div class="led-row"><span>Położenie od lewej</span><b id="led-x-val-${n}">${Math.round(l.x ?? 67)} cm</b></div>
                     <input type="range" min="1" max="${Math.round(el.width * 100) - 1}" value="${Math.round(l.x ?? 67)}" oninput="setLedX(${idx}, ${n}, this.value)"></div>`;
             });
-            tooltip.innerHTML = h + `</div>`;
+            document.getElementById('shelf-led').innerHTML = h + `<div class="led-x" onclick="closeTip()" title="Zamknij">✕</div>`;
         }
-        function placeTooltip(idx) {
-            tooltip.style.position = 'fixed';
-            const mob = window.matchMedia('(max-width: 768px), (max-height: 520px)').matches;
-            tooltip.style.left = '50%'; tooltip.style.transform = 'translateX(-50%)';
-            tooltip.style.top = mob ? '134px' : '68px';
-        }
+        let _prevTab = null;
+        const tabLed = document.getElementById('tab-led'), shelfLed = document.getElementById('shelf-led');
         function showTooltip(idx) {
-            clearTimeout(hideTimer);
-            if (tipIdx !== idx) { tipIdx = idx; renderTooltip(idx); placeTooltip(idx); }
-            tooltip.style.display = 'flex';
+            tipIdx = idx; renderTooltip(idx);
+            const cur = document.querySelector('.tab.active');
+            if (cur && cur !== tabLed) _prevTab = cur;
+            document.body.classList.remove('bar-hidden'); if (window.placeBarToggle) placeBarToggle();
+            tabLed.style.display = '';
+            document.querySelector('.tab.active')?.classList.remove('active'); document.querySelector('.shelf.active')?.classList.remove('active');
+            tabLed.classList.add('active'); shelfLed.classList.add('active');
+            document.getElementById('type-row').style.display = 'none';
         }
+        document.querySelectorAll('.tab').forEach(t => { if (t !== tabLed) t.addEventListener('click', () => { tabLed.style.display = 'none'; tipIdx = -1; }); });
+        function placeTooltip() {}
         function scheduleHide() {
             clearTimeout(hideTimer);
             /* panel jest sztywny: zamykany kliknięciem w puste tło albo krzyżykiem */
@@ -1460,7 +1477,16 @@
             scheduleHide();
         }
 
-        window.closeTip = () => { tooltip.style.display = 'none'; tipIdx = -1; };
+        window.closeTip = () => {
+            if (tipIdx < 0 && tabLed.style.display === 'none') return;
+            tipIdx = -1; tabLed.style.display = 'none';
+            if (tabLed.classList.contains('active')) {
+                tabLed.classList.remove('active'); shelfLed.classList.remove('active');
+                const t = (_prevTab && _prevTab !== tabLed) ? _prevTab : document.querySelector('.tab');
+                t.classList.add('active'); document.getElementById(t.dataset.target).classList.add('active');
+                document.getElementById('type-row').style.display = (t.dataset.target === 'shelf-prefab' || t.dataset.target === 'shelf-dodatki') ? 'none' : 'flex';
+            }
+        };
         let _down = null;
         renderer.domElement.addEventListener('pointerdown', e => { _down = [e.clientX, e.clientY]; });
         renderer.domElement.addEventListener('pointerup', e => {
