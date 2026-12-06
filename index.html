@@ -94,8 +94,8 @@
 
         /* Responsive */
         #m-tabs { display: none; }
-        @media (max-width: 768px) {
-            /* --- wersja mobilna --- */
+        @media (max-width: 768px), (max-height: 520px) {
+            /* --- wersja mobilna (pion i poziom) --- */
             header { top: 6px; left: 6px; width: auto; max-width: 52vw; padding: 6px 10px; }
             header h1 { font-size: 0.72rem; letter-spacing: 0; }
             header p { display: none; }
@@ -114,6 +114,16 @@
             #empty-hint { font-size: 1rem !important; text-align: center; width: 80%; }
             #alert-box { left: 50%; top: 96px; width: 90%; }
             #tooltip { max-width: 70vw; }
+        }
+        /* telefon poziomo: niski ekran -> uklad boczny */
+        @media (max-height: 520px) and (orientation: landscape) {
+            header { max-width: 30vw; }
+            #m-tabs { top: 6px; bottom: auto; left: 34vw; right: 140px; }
+            #m-tabs button { padding: 7px 4px; font-size: 0.72rem; }
+            #view-controls { top: 44px; bottom: auto; left: 6px; right: auto; flex-direction: column; flex-wrap: nowrap; }
+            #top-controls, #side-panel { top: 44px; bottom: 6px; left: 100px; right: 6px; z-index: 20; }
+            #bottom-bar { left: 100px; width: calc(100% - 106px); transform: none; bottom: 4px; max-height: 40vh; border-radius: 10px; }
+            #alert-box { top: 44px; }
         }
     </style>
     <script type="importmap">
@@ -753,7 +763,7 @@
 
             // Cienie i światło
             mats.steel.color.set(STATE.color);
-            dirLight.shadow.mapSize.set(window.innerWidth <= 768 ? 2048 : 4096, window.innerWidth <= 768 ? 2048 : 4096);
+            { const _m = window.matchMedia('(max-width: 768px), (max-height: 520px)').matches ? 2048 : 4096; dirLight.shadow.mapSize.set(_m, _m); }
             {
                 const totalW = totalWidth();
                 dirLight.shadow.camera.left = -5 - (totalW / 2);
@@ -1605,14 +1615,14 @@
         };
         const defaultView = () => {
             const cx = totalWidth() / 2;
-            const mob = window.innerWidth <= 768; camera.position.set(cx, mob ? 9 : 6.5, mob ? 30 : 17); controls.target.set(cx, 0.9, 0); controls.update(); needsRender = true;
+            const mob = window.innerWidth <= 768 && window.innerHeight > window.innerWidth; camera.position.set(cx, mob ? 9 : 6.5, mob ? 30 : 17); controls.target.set(cx, 0.9, 0); controls.update(); needsRender = true;
         };
         if (!window.location.hash) { loadDefault(); defaultView(); }
 
         window.mPanel = (id) => {
             ['top-controls', 'side-panel'].forEach(k => { const e = document.getElementById(k); e.classList.toggle('m-open', k === id && !e.classList.contains('m-open')); });
         };
-        if (window.matchMedia('(max-width: 768px)').matches) { renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25)); }
+        if (window.matchMedia('(max-width: 768px), (max-height: 520px)').matches) { renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25)); }
 
         window.newProject = () => {
             if (!confirm('Rozpocząć nowy projekt? Obecne ogrodzenie zostanie usunięte.')) return;
@@ -1634,6 +1644,7 @@
         animate();
 
         // Responsive
+        window.addEventListener('orientationchange', () => setTimeout(() => window.dispatchEvent(new Event('resize')), 250));
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
