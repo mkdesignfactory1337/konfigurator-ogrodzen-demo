@@ -165,6 +165,22 @@
             #alert-box { left: 50%; top: 100px; width: 90%; }
             #tooltip { width: calc(100vw - 12px); max-height: 46vh; }
         }
+        /* telefon poziomo: konfiguracja LED jako waski panel po prawej (wolne miejsce nad plac/prawa strona sceny) */
+        @media (max-height: 520px) and (orientation: landscape) {
+            #shelf-led.active { position: fixed; z-index: 14; top: 46px; right: 6px; bottom: 46px; width: min(250px, 32vw); left: auto; flex-direction: column; flex-wrap: nowrap; gap: 8px; padding: 8px 10px; overflow-y: auto; overflow-x: hidden; background: var(--bg-ui); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.25); white-space: normal; }
+            #shelf-led .led-head { min-width: 0; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+            #shelf-led .led-title { flex: 1 1 100%; font-size: 0.74rem; }
+            #shelf-led .led-sub { flex: 1 1 100%; font-size: 0.62rem; }
+            #shelf-led .ledb { flex: 1 1 45%; padding: 6px 4px; font-size: 0.68rem; text-align: center; }
+            #shelf-led .led-block { min-width: 0; width: 100%; padding: 5px 8px; box-sizing: border-box; }
+            #shelf-led .led-lbl { font-size: 0.66rem; }
+            #shelf-led .led-row { font-size: 0.66rem; margin: 3px 0 0; }
+            #shelf-led input[type=range] { height: 24px; margin: 0; touch-action: pan-y; }
+            #shelf-led input[type=range]::-webkit-slider-thumb { width: 22px; height: 22px; }
+            #shelf-led input[type=range]::-moz-range-thumb { width: 22px; height: 22px; }
+            #shelf-led .led-row span { font-weight: 600; }
+            #shelf-led .led-x { position: absolute; top: 4px; right: 6px; margin: 0; }
+        }
         /* telefon poziomo: niski ekran -> uklad boczny */
         @media (max-height: 520px) and (orientation: landscape) {
             #m-tabs { top: 6px; bottom: auto; left: 6px; right: 116px; }
