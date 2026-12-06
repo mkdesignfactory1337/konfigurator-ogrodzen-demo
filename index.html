@@ -47,6 +47,7 @@
         #element-list { flex-grow: 1; overflow-y: auto; margin-bottom: 10px; padding-right: 5px; }
         .list-item { background: #fff; border: 1px solid var(--border); border-radius: 4px; padding: 8px; margin-bottom: 5px; display: flex; align-items: center; font-size: 0.85rem; }
         .list-item:hover { border-color: var(--accent); }
+        .list-item.sel { border-color: var(--accent); background: #eaf2ff; box-shadow: 0 0 0 1px var(--accent); }
         .list-item .name { flex-grow: 1; }
         .list-item .btns { display: flex; gap: 3px; }
         .list-item button { padding: 2px 6px; cursor: pointer; border: 1px solid var(--border); background: #f8f8f8; border-radius: 3px; font-size: 0.7rem; }
@@ -96,22 +97,21 @@
         .alert { background: #e74c3c; color: white; padding: 10px 20px; border-radius: 5px; margin-bottom: 5px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); animation: fadeIn 0.3s; }
 
         /* Tooltip */
-        #tooltip { position: absolute; display: none; background: var(--bg-ui); color: #26323d; padding: 12px 14px 14px; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 6px 22px rgba(0,0,0,0.28); backdrop-filter: blur(6px); pointer-events: auto; z-index: 20; font-size: 0.8rem; width: 330px; max-width: calc(100vw - 12px); max-height: calc(100vh - 90px); overflow-y: auto; }
-        #tooltip .tt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-        #tooltip .tt-title { font-weight: 700; font-size: 0.9rem; color: var(--primary); }
-        #tooltip .tt-sub { font-weight: 400; color: #7b8791; margin-left: 6px; }
-        #tooltip .tt-x { cursor: pointer; width: 26px; height: 26px; line-height: 24px; text-align: center; border-radius: 50%; background: #eef1f4; color: #55616c; font-size: 0.85rem; flex: none; }
-        #tooltip .tt-x:hover { background: #dfe5ea; }
-        #tooltip .tt-sec { margin-top: 10px; }
-        #tooltip .tt-lbl { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8a95a0; margin-bottom: 5px; }
-        #tooltip .tt-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-        #tooltip .chip { padding: 6px 10px; font-size: 0.74rem; font-weight: 600; background: #fff; color: #26323d; border: 1px solid var(--border); border-radius: 16px; cursor: pointer; }
-        #tooltip .chip:hover { border-color: var(--accent); }
-        #tooltip .chip.on { background: #eaf2ff; border-color: var(--accent); color: #1c6cb0; box-shadow: 0 0 0 1px var(--accent); }
-        #tooltip .chip.danger { color: #c0392b; }
-        #tooltip .chip.danger:hover { border-color: #c0392b; background: #fdf0ee; }
+        #tooltip { position: absolute; display: none; background: var(--bg-ui); color: #26323d; padding: 0; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.25); pointer-events: auto; z-index: 20; font-size: 0.8rem; width: 340px; max-width: calc(100vw - 12px); max-height: calc(100vh - 90px); overflow: hidden; display: none; flex-direction: column; }
+        #tooltip .tt-bar { display: flex; align-items: stretch; justify-content: space-between; background: #eee; border-bottom: 1px solid var(--border); }
+        #tooltip .tt-tab { padding: 10px 16px; font-size: 0.8rem; font-weight: bold; background: #fff; border-bottom: 2px solid var(--accent); text-transform: uppercase; }
+        #tooltip .tt-x { cursor: pointer; padding: 0 14px; display: flex; align-items: center; font-size: 0.9rem; color: #55616c; opacity: 0.7; }
+        #tooltip .tt-x:hover { opacity: 1; background: #e2e2e2; }
+        #tooltip .tt-body { background: #fff; padding: 12px 15px 15px; overflow-y: auto; }
+        #tooltip .tt-sub { font-size: 0.72rem; color: #7b8791; margin-bottom: 10px; }
+        #tooltip .tt-btns { display: flex; gap: 8px; }
+        #tooltip .tt-btn { flex: 1; padding: 8px 6px; font-size: 0.78rem; font-weight: bold; background: #fafafa; color: #26323d; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+        #tooltip .tt-btn:hover { border-color: var(--accent); }
+        #tooltip .tt-btn.on { background: #eaf2ff; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+        #tooltip .tt-led { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+        #tooltip .tt-lbl { font-size: 0.72rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.05em; color: #2c3e50; }
         #tooltip .tt-row { display: flex; justify-content: space-between; font-size: 0.75rem; color: #55616c; margin: 8px 0 2px; }
-        #tooltip input[type=range] { padding: 0; border: none; accent-color: var(--accent); }
+        #tooltip input[type=range] { padding: 0; border: none; accent-color: var(--accent); width: 100%; }
 
         /* Vignette */
         #vignette {
@@ -354,6 +354,7 @@
         };
 
         const STATE = {
+            sel: -1,
             elements: [],
             height: 1.8,
             color: '#3b3f42',
@@ -869,7 +870,7 @@
 
                 if (el.type === 'przeslo' || el.type === 'prefabrykat') {
                     if (el.type === 'przeslo') buildPrzeslo(group, el.width, STATE.height, el.style || 1);
-                    else buildPrefabrykat(group, el.width, STATE.height, el.led);
+                    else buildPrefabrykat(group, el.width, STATE.height, el.led, el.led2);
                     
                     // -- RABATA / CHODNIK (Reguła Furtka-Brama) --
                     const specialPath = !!zoneOf[index];
@@ -1092,6 +1093,8 @@
         }
         window.setFenceType = (t) => {
             STATE.fenceType = t;
+            const se = STATE.elements[STATE.sel];
+            if (se && se.type !== 'prefabrykat' && (se.style || 1) !== t) { saveHistory(); se.style = t; update3D(); }   // zaznaczony element dostaje wybrany typ
             document.querySelectorAll('.type-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.type) === t));
         };
 
@@ -1109,7 +1112,7 @@
             group.add(im);
         }
 
-        function buildPrefabrykat(group, width, height, led) {
+        function buildPrefabrykat(group, width, height, led, led2) {
             const mat = STATE.prefabColor === 'white' ? mats.concrete_white : (STATE.prefabColor === 'graphite' ? mats.concrete_graphite : mats.concrete);
             const mesh = new THREE.Mesh(boxChamfer(width, height, 0.1, 0.006), mat);
             // ... (zachowanie reszty logiki UV i LED)
@@ -1129,7 +1132,7 @@
             mesh.userData.isPrefab = true;
             group.add(mesh);
 
-            if(led) {
+            [led, led2].filter(Boolean).forEach((led) => {
                 const ledH = Math.min(led.h || 0.5, height);
                 const ledY = ledH/2;                    // pasek wychodzi z ziemi (dół = y 0)
                 const ledG = new THREE.BoxGeometry(0.02, ledH, 0.01);   // szerokość 2 cm
@@ -1158,7 +1161,7 @@
                 pool.rotation.x = -Math.PI / 2;
                 pool.position.set(ledX, 0.004, 0.05 + 0.6);
                 group.add(pool);
-            }
+            });
         }
 
         function buildFurtka(group, width, height, side = 'left', style = 1) {
@@ -1294,7 +1297,7 @@
             }
             STATE.elements.forEach((el, i) => {
                 const div = document.createElement('div');
-                div.className = 'list-item';
+                div.className = 'list-item' + (STATE.sel === i ? ' sel' : '');
                 let name = el.type === 'przeslo' ? 'Przęsło' : (el.type === 'prefabrykat' ? 'Prefabrykat' : (el.type === 'furtka' ? 'Furtka' : 'Brama')); if (el.style && el.type !== 'prefabrykat') name += ' (typ ' + el.style + ')';
                 div.innerHTML = `
                     <div class="name"><b>${i+1}. ${name}</b> <br> <small>${el.width.toFixed(2)} m</small></div>
@@ -1321,6 +1324,7 @@
                 if(el.type === 'prefabrykat') {
                     net += PRICING.prefabrykat;
                     if(el.led) net += (el.led.h || STATE.height * 0.8) * PRICING.led;
+                    if(el.led2) net += (el.led2.h || STATE.height * 0.8) * PRICING.led;
                 }
                 if(el.type === 'furtka') net += PRICING.furtka + (el.width * 200);
                 if(el.type === 'brama') net += (el.width * PRICING.brama) + PRICING.brama_naped;
@@ -1397,45 +1401,25 @@
         let hideTimer = null, tipIdx = -1, tipOver = false;
         const ledMaxH = () => Math.max(0.1, STATE.height);
 
-        const EL_NAME = { przeslo: 'Przęsło', prefabrykat: 'Prefabrykat betonowy', furtka: 'Furtka', brama: 'Brama' };
         const fmtM = (w) => w.toFixed(1).replace('.', ',') + ' m';
-        const REPL = [['przeslo', 1], ['przeslo', 2], ['przeslo', 2.5], ['przeslo', 3], ['prefabrykat', 1], ['furtka', 1.2], ['brama', 4], ['brama', 5]];
+        const LEDKEY = { 1: 'led', 2: 'led2' };       // maksymalnie dwa paski LED na prefabrykacie
         function renderTooltip(idx) {
             const el = STATE.elements[idx];
-            const hasType = el.type !== 'prefabrykat';
-            const len = el.led ? el.led.h : 0;
-            let h = `<div class="tt-head"><div class="tt-title">${idx + 1}. ${EL_NAME[el.type]}<span class="tt-sub">${fmtM(el.width)}${hasType ? ' · typ ' + (el.style || 1) : ''}</span></div><div class="tt-x" onclick="closeTip()">✕</div></div>`;
-            if (hasType) {
-                h += `<div class="tt-sec"><div class="tt-lbl">Typ wypełnienia</div><div class="tt-chips">` +
-                    [1, 2, 3, 4].map(t => `<button class="chip ${(el.style || 1) === t ? 'on' : ''}" onclick="setElType(${idx}, ${t})">Typ ${t}</button>`).join('') + `</div></div>`;
-            }
-            h += `<div class="tt-sec"><div class="tt-lbl">Zamień element na</div><div class="tt-chips">` +
-                REPL.map(([t, w]) => `<button class="chip ${(el.type === t && Math.abs(el.width - w) < 0.01) ? 'on' : ''}" onclick="replaceEl(${idx}, '${t}', ${w})">${EL_NAME[t].replace(' betonowy', '')} ${fmtM(w)}</button>`).join('') + `</div></div>`;
-            if (el.type === 'prefabrykat') {
-                h += `<div class="tt-sec"><div class="tt-lbl">Oświetlenie</div><div class="tt-chips"><button class="chip ${el.led ? 'on' : ''}" onclick="toggleLED(${idx})">${el.led ? 'LED włączony' : 'Dodaj LED'}</button></div>`;
-                if (el.led) h += `<div class="tt-row"><span>Długość paska</span><b id="led-len-val">${Math.round(len * 100)} cm</b></div>
-                    <input id="led-len" type="range" min="10" max="${Math.round(ledMaxH() * 100)}" value="${Math.round(len * 100)}" style="width:100%" oninput="setLedLen(${idx}, this.value)">
-                    <div class="tt-row"><span>Położenie od lewej</span><b id="led-x-val">${Math.round(el.led.x ?? 67)} cm</b></div>
-                    <input id="led-x" type="range" min="1" max="${Math.round(el.width * 100) - 1}" value="${Math.round(el.led.x ?? 67)}" style="width:100%" oninput="setLedX(${idx}, this.value)">`;
-                h += `</div>`;
-            }
-            h += `<div class="tt-sec"><div class="tt-chips"><button class="chip danger" onclick="removeFromTip(${idx})">🗑 Usuń element</button></div></div>`;
-            tooltip.innerHTML = h;
+            let h = `<div class="tt-bar"><div class="tt-tab">LED-y · konfiguracja</div><div class="tt-x" onclick="closeTip()">✕</div></div><div class="tt-body">
+                <div class="tt-sub">Prefabrykat nr ${idx + 1} · ${fmtM(el.width)} · maks. 2 paski LED</div>
+                <div class="tt-btns">` +
+                [1, 2].map(n => `<button class="tt-btn ${el[LEDKEY[n]] ? 'on' : ''}" onclick="toggleLED(${idx}, ${n})">${el[LEDKEY[n]] ? 'Usuń LED ' + n : '+ Dodaj LED ' + n}</button>`).join('') + `</div>`;
+            [1, 2].forEach(n => {
+                const l = el[LEDKEY[n]]; if (!l) return;
+                h += `<div class="tt-led"><div class="tt-lbl">LED nr ${n}</div>
+                    <div class="tt-row"><span>Długość paska</span><b id="led-len-val-${n}">${Math.round(l.h * 100)} cm</b></div>
+                    <input type="range" min="10" max="${Math.round(ledMaxH() * 100)}" value="${Math.round(l.h * 100)}" oninput="setLedLen(${idx}, ${n}, this.value)">
+                    <div class="tt-row"><span>Położenie od lewej</span><b id="led-x-val-${n}">${Math.round(l.x ?? 67)} cm</b></div>
+                    <input type="range" min="1" max="${Math.round(el.width * 100) - 1}" value="${Math.round(l.x ?? 67)}" oninput="setLedX(${idx}, ${n}, this.value)"></div>`;
+            });
+            tooltip.innerHTML = h + `</div>`;
         }
-        window.setElType = (idx, t) => { saveHistory(); STATE.elements[idx].style = t; update3D(); tipIdx = -1; showTooltip(idx); };
-        window.replaceEl = (idx, type, width) => {
-            const old = STATE.elements[idx]; if (old.type === type && Math.abs(old.width - width) < 0.01) return;
-            saveHistory();
-            const el = { type, width, id: Date.now() + Math.random() };
-            if (type === 'brama') el.dir = old.dir || 'right';
-            if (type === 'furtka') el.side = old.side || 'left';
-            if (type === 'prefabrykat') el.led = null;
-            if (type !== 'prefabrykat') el.style = old.style || STATE.fenceType;
-            STATE.elements[idx] = el; update3D(); tipIdx = -1; showTooltip(idx);
-        };
-        window.removeFromTip = (idx) => { closeTip(); removeElement(idx); };
         function placeTooltip(idx) {
-            // okno u gory, na srodku (pod przyciskiem Nowy projekt); na telefonie pod rzedami przyciskow
             tooltip.style.position = 'fixed';
             const mob = window.matchMedia('(max-width: 768px), (max-height: 520px)').matches;
             tooltip.style.left = '50%'; tooltip.style.transform = 'translateX(-50%)';
@@ -1444,7 +1428,7 @@
         function showTooltip(idx) {
             clearTimeout(hideTimer);
             if (tipIdx !== idx) { tipIdx = idx; renderTooltip(idx); placeTooltip(idx); }
-            tooltip.style.display = 'block';
+            tooltip.style.display = 'flex';
         }
         function scheduleHide() {
             clearTimeout(hideTimer);
@@ -1470,8 +1454,9 @@
                 while (obj.parent && obj.parent !== fenceGroup) obj = obj.parent;
                 const idx = obj.userData.index;
                 const el = STATE.elements[idx];
-                if (el) { hoveredElIdx = idx; showTooltip(idx); return; }
+                if (el) { renderer.domElement.style.cursor = 'pointer'; return; }
             }
+            renderer.domElement.style.cursor = '';
             scheduleHide();
         }
 
@@ -1484,29 +1469,31 @@
             mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
             raycaster.setFromCamera(mouse, camera);
             const hit = raycaster.intersectObjects(pickables, false);
-            if (hit.length === 0) closeTip();
-            else { let o = hit[0].object; while (o.parent && o.parent !== fenceGroup) o = o.parent; if (STATE.elements[o.userData.index]) showTooltip(o.userData.index); }
+            if (hit.length === 0) { closeTip(); STATE.sel = -1; renderList(); return; }
+            let o = hit[0].object; while (o.parent && o.parent !== fenceGroup) o = o.parent;
+            const ci = o.userData.index, ce = STATE.elements[ci]; if (!ce) return;
+            STATE.sel = ci; renderList();
+            if (ce.type === 'prefabrykat') showTooltip(ci);
+            else { closeTip(); document.querySelectorAll('.type-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.type) === (ce.style || 1))); }
         });
-        window.toggleLED = (idx) => {
+        window.toggleLED = (idx, n = 1) => {
+            const el = STATE.elements[idx], k = LEDKEY[n];
             saveHistory();
-            const el = STATE.elements[idx];
-            if (el.led) el.led = null;
-            else el.led = { h: Math.min(0.5, ledMaxH()), x: Math.min(67, Math.round(el.width*100)-1) };   // 2 cm szer., od ziemi, 50 cm dł.
+            if (el[k]) el[k] = null;
+            else el[k] = { h: Math.min(0.5, ledMaxH()), x: Math.min(n === 1 ? 67 : 25, Math.round(el.width * 100) - 1) };   // 2 cm szer., od ziemi, 50 cm dl.
             update3D();
             tipIdx = -1; showTooltip(idx);
         };
-        window.setLedX = (idx, cm) => {
-            const el = STATE.elements[idx];
-            if (!el.led) return;
-            el.led.x = parseFloat(cm);
-            document.getElementById('led-x-val').innerText = Math.round(el.led.x) + ' cm';
+        window.setLedX = (idx, n, cm) => {
+            const l = STATE.elements[idx][LEDKEY[n]]; if (!l) return;
+            l.x = parseFloat(cm);
+            document.getElementById('led-x-val-' + n).innerText = Math.round(l.x) + ' cm';
             update3D();
         };
-        window.setLedLen = (idx, cm) => {
-            const el = STATE.elements[idx];
-            if (!el.led) return;
-            el.led.h = Math.min(parseFloat(cm) / 100, ledMaxH());
-            document.getElementById('led-len-val').innerText = Math.round(el.led.h * 100) + ' cm';
+        window.setLedLen = (idx, n, cm) => {
+            const l = STATE.elements[idx][LEDKEY[n]]; if (!l) return;
+            l.h = Math.min(parseFloat(cm) / 100, ledMaxH());
+            document.getElementById('led-len-val-' + n).innerText = Math.round(l.h * 100) + ' cm';
             update3D();
         };
 
