@@ -2,7 +2,13 @@
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#1f2428">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="assets/ikona_192.png">
     <title>Konfigurator ogrodzeń - DEMO | MK Design Factory</title>
     <style>
         :root {
@@ -76,7 +82,8 @@
         .btn-action:hover { background: #fff; border-color: var(--accent); }
 
         /* Alerts */
-        #alert-box { position: fixed; top: 20px; left: 60%; transform: translateX(-50%); z-index: 100; pointer-events: none; }
+        #alert-box { display: none !important; }
+        #alert-box-old { position: fixed; top: 20px; left: 60%; transform: translateX(-50%); z-index: 100; pointer-events: none; }
         .alert { background: #e74c3c; color: white; padding: 10px 20px; border-radius: 5px; margin-bottom: 5px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); animation: fadeIn 0.3s; }
 
         /* Tooltip */
@@ -107,7 +114,7 @@
             #top-controls, #side-panel { display: none; position: fixed; left: 6px; right: 6px; top: 50px; bottom: calc(34vh + 40px); width: auto; max-height: none; overflow-y: auto; z-index: 15; padding: 12px; }
             #top-controls.m-open, #side-panel.m-open { display: flex; flex-direction: column; }
             #top-controls.m-open { display: block; }
-            #bottom-bar { width: 100%; max-width: none; border-radius: 10px 10px 0 0; bottom: 0; max-height: 34vh; overflow-y: auto; }
+            #bottom-bar { width: 100%; max-width: none; border-radius: 10px 10px 0 0; bottom: 0; max-height: 30vh; overflow-y: auto; }
             .tabs { overflow-x: auto; white-space: nowrap; }
             .tab { padding: 10px 12px; font-size: 0.7rem; }
             .card { width: 84px; padding: 8px; }
@@ -202,6 +209,7 @@
         <button class="btn-action" data-view="front" onclick="setView('front')">Widok z przodu</button>
         <button class="btn-action" data-view="top" onclick="setView('top')">Widok z góry</button>
         <button class="btn-action" data-view="3d" onclick="setView('3d')">Widok 3D</button>
+        <button class="btn-action" id="btn-fs" onclick="toggleFullscreen()">⛶ Pełny ekran</button>
         <button class="btn-action" id="btn-daynight" onclick="toggleDayNight()">☾ Zmierzch</button>
         <button class="btn-action dims-toggle" onclick="toggleDims()">Wymiary: włączone</button>
     </div>
@@ -1301,8 +1309,7 @@
         }
 
         function checkCollisions() {
-            const alerts = document.getElementById('alert-box');
-            alerts.innerHTML = '';
+            const alerts = { appendChild() {}, set innerHTML(v) {} };   // komunikaty (zielone i czerwone) wylaczone na zyczenie wlasciciela
             
             STATE.elements.forEach((el, i) => {
                 if(el.type === 'brama') {
@@ -1647,6 +1654,19 @@
         new ResizeObserver(() => placeBarToggle()).observe(document.getElementById('bottom-bar'));
         window.addEventListener('resize', () => setTimeout(placeBarToggle, 50));
         placeBarToggle();
+
+        // Pelny ekran (Android/komputer: Fullscreen API; iPhone: tylko po "Dodaj do ekranu poczatkowego")
+        window.toggleFullscreen = () => {
+            const d = document, el = d.documentElement;
+            if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+            const rq = el.requestFullscreen || el.webkitRequestFullscreen;
+            if (rq) { rq.call(el, { navigationUI: 'hide' }); }
+            else alert('Na iPhonie: Udostępnij → „Dodaj do ekranu początkowego”, wtedy aplikacja otworzy się na pełnym ekranie.');
+        };
+        const _fsChange = () => { const on = !!(document.fullscreenElement || document.webkitFullscreenElement); document.getElementById('btn-fs').textContent = on ? '⛶ Zamknij pełny ekran' : '⛶ Pełny ekran'; setTimeout(() => window.dispatchEvent(new Event('resize')), 150); };
+        document.addEventListener('fullscreenchange', _fsChange); document.addEventListener('webkitfullscreenchange', _fsChange);
+        if (window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone) document.getElementById('btn-fs').style.display = 'none';
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
         window.newProject = () => {
             if (!confirm('Rozpocząć nowy projekt? Obecne ogrodzenie zostanie usunięte.')) return;
