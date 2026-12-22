@@ -193,7 +193,14 @@
             #bottom-bar { left: 132px; width: calc(100% - 138px); transform: none; bottom: 4px; max-height: 40vh; border-radius: 10px; }
             #alert-box { top: 44px; }
         }
-    </style>
+    
+        /* v86: lista i cena na calej wysokosci, dolne menu nie nachodzi na panel */
+        @media (min-width: 769px) and (min-height: 521px) {
+            #side-panel { bottom: 20px; }
+            #bottom-bar { left: calc((100vw - 340px) / 2); width: min(1000px, calc(100vw - 680px)); }
+            body.side-hidden #bottom-bar { left: 50%; width: min(90%, 1000px); }
+        }
+</style>
     <script type="importmap">
         {
             "imports": {
@@ -245,10 +252,16 @@
             <!-- Items here -->
         </div>
         <div class="price-summary">
-            <div style="font-size:.7rem;color:#888;margin-bottom:4px">Ceny poglądowe (demo) - nie stanowią oferty.</div>
-            <div class="price-row"><span>Suma netto:</span> <span id="price-net">0 zł</span></div>
-            <div class="price-row"><span>VAT (23%):</span> <span id="price-vat">0 zł</span></div>
+            <div style="font-size:.7rem;color:#888;margin-bottom:4px">Ceny wg cennika detalicznego Metbron z 4.12.2026 - poglądowe, nie stanowią oferty.</div>
+            <div class="price-row"><span>Materiał:</span> <select id="mat-sel" onchange="setPriceOpt('material', this.value)" style="font-size:.8rem;padding:2px 4px"><option value="stal">Stal OC</option><option value="alu">Aluminium</option></select></div>
+            <label class="price-row" style="cursor:pointer;font-weight:normal"><span>Montaż i ławy</span> <input type="checkbox" id="montaz-chk" onchange="setPriceOpt('montaz', this.checked)"></label>
+            <div class="price-row" style="font-weight:normal"><span>Elementy:</span> <span id="price-items">0 zł</span></div>
+            <div class="price-row" style="font-weight:normal"><span>Słupki:</span> <span id="price-posts">0 zł</span></div>
+            <div class="price-row" id="row-mont" style="font-weight:normal;display:none"><span>Montaż:</span> <span id="price-mont">0 zł</span></div>
+            <div class="price-row" id="row-lawy" style="font-weight:normal;display:none"><span>Ławy:</span> <span id="price-lawy">0 zł</span></div>
+            <div class="price-row" style="font-weight:normal;color:#666"><span>w tym netto / VAT 23%:</span> <span><span id="price-net">0 zł</span> / <span id="price-vat">0 zł</span></span></div>
             <div class="price-row price-total"><span>Łącznie BRUTTO:</span> <span id="price-gross">0 zł</span></div>
+            <details style="margin-top:6px"><summary style="font-size:.7rem;color:#8a6d3b;cursor:pointer;font-weight:normal">Założenia wyceny</summary><div id="price-notes" style="font-size:.66rem;color:#8a6d3b;margin-top:4px;line-height:1.3;font-weight:normal"></div></details>
         </div>
         <div style="margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
             <button class="btn-action" onclick="printPDF()">Drukuj PDF</button>
@@ -378,15 +391,6 @@
         import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
         // --- KONFIGURACJA ---
-        const PRICING = {
-            przeslo: 350,      // zł/mb
-            prefabrykat: 280,   // zł/szt (1m)
-            furtka: 1800,      // zł/szt (bazowa)
-            brama: 1200,       // zł/mb
-            brama_naped: 2500, // zł
-            led: 200,          // zł/mb
-            slupek: 150        // zł/szt
-        };
 
         const STATE = {
             sel: -1,
@@ -396,6 +400,8 @@
             mode: 'day',
             dims: true,
             fenceType: 1,
+            material: 'stal',
+            montaz: false,
             history: []
         };
 
@@ -464,7 +470,6 @@
         document.getElementById('canvas-container').appendChild(renderer.domElement);
 
         const controls = new OrbitControls(camera, renderer.domElement);
-        window.__cam = { camera, controls };
         controls.enableDamping = true;
         controls.minDistance = 2;
         controls.maxDistance = 50;
@@ -870,7 +875,7 @@
                 }
                 zones.forEach((z, zi) => { for (let k = z.i; k <= z.j; k++) zoneOf[k] = zi + 1; });
             }
-            const logoTex = textureLoader.load('assets/logo_metbron.png', () => { needsRender = true; }); logoTex.colorSpace = THREE.SRGBColorSpace; logoTex.anisotropy = 8;
+            const SHOW_PATH_LOGO = false;   /* logo Metbron na chodniku: wylaczone, true = wraca */ const logoTex = !SHOW_PATH_LOGO ? null : textureLoader.load('assets/logo_metbron.png', () => { needsRender = true; }); if (logoTex) { logoTex.colorSpace = THREE.SRGBColorSpace; logoTex.anisotropy = 8; }
             const buildPath = (x0, x1) => {
                 const pathW = x1 - x0, pathL = 5.5;   // z od -4.0 do +1.5
                 const cMat = cobbleMat.clone();
@@ -880,7 +885,7 @@
                 path.receiveShadow = true;
                 envGroup.add(path);
                 // Znak wodny klienta na chodniku: rosnie razem z szerokoscia chodnika (furtka -> mala, +prefabrykat/brama -> wieksze)
-                {
+                if (SHOW_PATH_LOGO) {
                     const lw = Math.min(4.0, pathW * 0.8), lh = lw * 422 / 2141;
                     const lm = new THREE.Mesh(new THREE.PlaneGeometry(lw, lh), new THREE.MeshBasicMaterial({ map: logoTex, transparent: true, opacity: 0.32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
                     lm.rotation.x = -Math.PI / 2; lm.position.set(x0 + pathW / 2, 0.032, -2.0); lm.userData.noPick = true;
@@ -1355,24 +1360,91 @@
             update3D();
         };
 
-        function calculatePrice() {
-            let net = 0;
+        // --- CENNIK METBRON (detal, 4.12.2026): [stal, alu] ---
+        const CENNIK = {
+            // grzebien 60x40: przeslo zl/mb [stal<=1,5; stal 1,5-2; alu<=1,5; alu 1,5-2]; furtka 1 m; brama przesuwna [4 m, 5 m]
+            s1: { prz: [1000, 1200, 1200, 1600], fur: [2000, 2800], prs: [[8000, 10000], [10000, 12500]] },
+            // palisada pozioma 80x20: przeslo zl/m2; furtka; brama przesuwna
+            s2: { przm2: [450, 650], fur: [1200, 1800], prs: [[4000, 8000], [4500, 9500]] },
+            // grzebien 100x50 (profile pod katem, +20%); stal ma braki w cenniku
+            s3: { prz: [1300, 1700, 1700, 2100], fur: [null, 3700], prs: [[null, 15000], [null, 18700]] },
+            // beton: wysokosc 1,2..2,2 co 0,2; szerokosc L 0,5 / 1 / 1,5 m
+            lki: { 0.5: [1150, 1200, 1250, 1300, 1350, 1400], 1: [1300, 1350, 1400, 1450, 1500, 1600], 1.5: [null, null, 2400, 2500, 2650, 2750] },
+            antracytPlus: 450, ledJ: 1800, ledP: 3500, ledSter: 1600, slupek: 200, kaseta: 200,
+            mont: { grzebien: 400, palisada: 200, prefab: 400, furtka: 800, prs: 2500, prsFurtka: 3000 },
+            lawa: { przeslo: 450, lki: 650, prs: 2500, furtka: 450 }
+        };
+        const zl = n => Math.round(n).toLocaleString('pl-PL') + ' zł';
+        function priceBreakdown() {
+            const m = STATE.material === 'alu' ? 1 : 0, H = STATE.height, hb = H > 1.5 ? 1 : 0;
+            const notes = new Set(['Ceny z cennika detalicznego 4.12.2026; cennik nie podaje netto/brutto - przyjęto BRUTTO (do potwierdzenia).']);
+            let items = 0, posts = 0, mont = 0, lawy = 0, leds = 0;
+            const pick = (arr, label) => { // brak ceny dla stali -> cena aluminium
+                if (arr[m] != null) return arr[m];
+                notes.add(label + ': brak ceny dla stali w cenniku - wzięto cenę aluminium.'); return arr[1];
+            };
+            const gate = (tab, w, label) => { // brama przesuwna: 4 i 5 m z cennika, reszta liniowo
+                const p4 = pick(tab[0], label), p5 = pick(tab[1], label);
+                if (w <= 4) { if (w < 4) notes.add('Brama przesuwna poniżej 4 m: cena jak dla 4 m.'); return p4; }
+                if (w > 5) notes.add('Brama przesuwna powyżej 5 m: cena wyliczona liniowo (cennik grzebienia ma 4 i 5 m).');
+                return p4 + (p5 - p4) * (w - 4);
+            };
+            if (H > 2) notes.add('Wysokość powyżej 2 m jest poza cennikiem - wycena indywidualna (liczono jak 1,5-2 m).');
+            const prefabIdx = i => STATE.elements[i] && STATE.elements[i].type === 'prefabrykat';
+            let nFur = 0, nPrs = 0;
             STATE.elements.forEach(el => {
-                if(el.type === 'przeslo') net += el.width * PRICING.przeslo;
-                if(el.type === 'prefabrykat') {
-                    net += PRICING.prefabrykat;
-                    if(el.led) net += (el.led.h || STATE.height * 0.8) * PRICING.led;
-                    if(el.led2) net += (el.led2.h || STATE.height * 0.8) * PRICING.led;
+                const st = el.style || 1;
+                if (st === 2) notes.add('Typ 2 = palisada pozioma 80x20 (cena za m2 x wysokość).');
+                if (st === 3) notes.add('Typ 3 = grzebień 100x50 pod kątem (+20%).');
+                if (st === 4) notes.add('Typ 4 = grzebień 60x40 z prześwitem 2-4 cm (+15%).');
+                const k = st === 2 ? 'palisada' : 'grzebien', mul = st === 3 ? 1.2 : (st === 4 ? 1.15 : 1), T = st === 2 ? CENNIK.s2 : (st === 3 ? CENNIK.s3 : CENNIK.s1);
+                if (el.type === 'przeslo') {
+                    const p = st === 2 ? CENNIK.s2.przm2[m] * H : T.prz[(m ? 2 : 0) + hb];
+                    items += p * mul * el.width; mont += CENNIK.mont[k] * el.width; lawy += CENNIK.lawa.przeslo * el.width;
+                    if (st === 2) notes.add('Ława pod palisadę: stawka jak dla grzebienia (cennik podaje tylko grzebień).');
+                } else if (el.type === 'furtka') {
+                    items += pick(T.fur, 'Furtka typ ' + st) * mul * Math.max(1, el.width); mont += CENNIK.mont.furtka; lawy += CENNIK.lawa.furtka; nFur++;
+                    if (el.width > 1) notes.add('Furtka szersza niż 1 m: cena proporcjonalnie do szerokości (cennik: furtka 1 m).');
+                } else if (el.type === 'brama') {
+                    items += gate(T.prs, el.width, 'Brama typ ' + st) * mul; mont += CENNIK.mont.prs; lawy += CENNIK.lawa.prs; nPrs++;
+                } else if (el.type === 'prefabrykat') {
+                    const w = el.width <= 0.75 ? 0.5 : (el.width <= 1.25 ? 1 : 1.5), hi = Math.max(0, Math.min(5, Math.round((H - 1.2) / 0.2)));
+                    let p = CENNIK.lki[w][hi];
+                    if (p == null) { p = CENNIK.lki[1][hi] * w; notes.add('Prefabrykat L 1,5 m dostępny od wys. 1,6 m - liczono proporcjonalnie z 1 m.'); }
+                    if (STATE.prefabColor === 'graphite') p += CENNIK.antracytPlus;
+                    items += p; mont += CENNIK.mont.prefab; lawy += CENNIK.lawa.lki * el.width;
+                    const n = (el.led ? 1 : 0) + (el.led2 ? 1 : 0); leds += n;
+                    items += n === 2 ? CENNIK.ledP : (n === 1 ? CENNIK.ledJ : 0);
                 }
-                if(el.type === 'furtka') net += PRICING.furtka + (el.width * 200);
-                if(el.type === 'brama') net += (el.width * PRICING.brama) + PRICING.brama_naped;
-                net += PRICING.slupek * 2; // uproszczenie
             });
-            const vat = net * 0.23;
-            const gross = net + vat;
-            document.getElementById('price-net').innerText = net.toFixed(0) + ' zł';
-            document.getElementById('price-vat').innerText = vat.toFixed(0) + ' zł';
-            document.getElementById('price-gross').innerText = gross.toFixed(0) + ' zł';
+            if (leds) { items += Math.ceil(leds / 6) * CENNIK.ledSter; notes.add('LED: sterownik 1600 zł na każde 6 pasków.'); }
+            if (nFur) { items += CENNIK.kaseta; notes.add('Do furtki głównej doliczono kasetę elektrozaczepu (200 zł).'); }
+            // slupki stalowe: na stykach elementow stalowych i na wolnych koncach (przy prefabrykacie slupek niepotrzebny)
+            const E = STATE.elements, n = E.length;
+            if (n) {
+                const steel = i => !prefabIdx(i);
+                if (steel(0)) posts++;
+                for (let i = 0; i < n - 1; i++) if (steel(i) && steel(i + 1)) posts++;
+                if (steel(n - 1)) posts++;
+                posts *= CENNIK.slupek;
+                if (posts) notes.add('Słupki stalowe 8x8 gr. 3 mm (200 zł) na wolnych końcach i stykach elementów stalowych.');
+            }
+            if (STATE.montaz) {
+                const pairs = Math.min(nFur, nPrs); mont -= pairs * (CENNIK.mont.prs + CENNIK.mont.furtka - CENNIK.mont.prsFurtka);
+                if (pairs) notes.add('Montaż kompletu brama + furtka: 3000 zł zamiast osobno.');
+            } else { mont = 0; lawy = 0; }
+            return { items, posts, mont, lawy, total: items + posts + mont + lawy, notes: [...notes] };
+        }
+        window.setPriceOpt = (k, v) => { STATE[k] = v; calculatePrice(); };
+        function calculatePrice() {
+            const b = priceBreakdown(), gross = b.total, net = gross / 1.23, vat = gross - net;
+            const set = (id, t) => { const e = document.getElementById(id); if (e) e.innerText = t; };
+            set('price-items', zl(b.items)); set('price-posts', zl(b.posts)); set('price-mont', zl(b.mont)); set('price-lawy', zl(b.lawy));
+            document.getElementById('row-mont').style.display = STATE.montaz ? 'flex' : 'none';
+            document.getElementById('row-lawy').style.display = STATE.montaz ? 'flex' : 'none';
+            set('price-net', zl(net)); set('price-vat', zl(vat)); set('price-gross', zl(gross));
+            const nn = document.getElementById('price-notes'); if (nn) nn.innerHTML = b.notes.map(t => '• ' + t).join('<br>');
+            window.__cena = b;
         }
 
         function checkCollisions() {
@@ -1677,7 +1749,7 @@
         });
 
         window.copyLink = () => {
-            const data = { elements: STATE.elements, height: STATE.height, color: STATE.color };
+            const data = { elements: STATE.elements, height: STATE.height, color: STATE.color, material: STATE.material, montaz: STATE.montaz };
             const hash = btoa(JSON.stringify(data));
             const url = window.location.origin + window.location.pathname + '#' + hash;
             navigator.clipboard.writeText(url).then(() => alert("Link skopiowany do schowka!"));
@@ -1694,6 +1766,8 @@
                 STATE.elements = data.elements || [];
                 STATE.height = data.height || 1.8;
                 STATE.color = data.color || '#3b3f42';
+                STATE.material = data.material === 'alu' ? 'alu' : 'stal'; STATE.montaz = !!data.montaz;
+                document.getElementById('mat-sel').value = STATE.material; document.getElementById('montaz-chk').checked = STATE.montaz;
                 // Sync UI
                 document.getElementById('height-slider').value = STATE.height;
                 document.getElementById('height-val').innerText = STATE.height + ' m';
